@@ -94,7 +94,7 @@ Or simply open the `index.html` file directly in your browser (file:// protocol)
 ✨ **Key Features:**
 - **PDF Processing**: Automatically loads and processes PDF documents
 - **Semantic Search**: Uses embeddings to find relevant document chunks
-- **AI-Powered Answers**: Generates accurate answers using LLama 3 LLM
+- **AI-Powered Answers**: Generates accurate answers using Ollama
 - **Source Attribution**: Shows which documents were used to answer
 - **Web Interface**: Clean, responsive UI for asking questions
 - **CORS Enabled**: Supports frontend requests from any origin
@@ -139,7 +139,7 @@ Or simply open the `index.html` file directly in your browser (file:// protocol)
 
 ### Ollama errors
 - Ensure Ollama is installed and running
-- Run `ollama run llama3` to start the model
+- Run `ollama run phi3` to start the model
 - Check Ollama system settings
 
 ### No results from queries
@@ -163,6 +163,3 @@ Or simply open the `index.html` file directly in your browser (file:// protocol)
 - Rate limiting and authentication
 - Query caching for improved performance
 
-## License
-
-This project is provided as-is for educational and commercial use.
