@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Define the character encoding for the document -->
+    <meta charset="UTF-8">
+    <!-- Set the viewport for responsive design on mobile devices -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Set the page title shown in the browser tab -->
+    <title>RAG Q&A Application</title>
+    <!-- Embedded CSS styling for the application -->
+    <style>
+        /* Reset default browser margins and padding */
+        * {
+            margin: 0;
+            padding: 0;
+            /* Apply border-box sizing to all elements for easier layout calculations */
+            box-sizing: border-box;
+        }
+
+        /* Style the entire body of the page */
+        body {
+            /* Use a sans-serif font for better readability on web */
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            /* Set background gradient from light blue to light purple */
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            /* Make the body take full viewport height */
+            min-height: 100vh;
+            /* Center content vertically and horizontally using flexbox */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            /* Add padding for spacing on smaller screens */
+            padding: 20px;
+        }
+
+        /* Style the main container for the application */
+        .container {
+            /* Set maximum width to prevent the container from being too wide */
+            max-width: 800px;
+            /* Use full width up to max-width */
+            width: 100%;
+            /* White background for contrast against gradient */
+            background-color: white;
+            /* Add rounded corners for modern look */
+            border-radius: 12px;
+            /* Add shadow for depth perception */
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            /* Add internal spacing */
+            padding: 40px;
+            /* Allow overflow for scrolling if content is too tall */
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        /* Style the main heading of the application */
+        h1 {
+            /* Center the heading text */
+            text-align: center;
+            /* Add bottom margin for spacing */
+            margin-bottom: 10px;
+            /* Set text color to a dark purple */
+            color: #333;
+            /* Set font size for emphasis */
+            font-size: 2.5em;
+        }
+
+        /* Style the subtitle paragraph */
+        .subtitle {
+            /* Center the subtitle text */
+            text-align: center;
+            /* Set text color to gray */
+            color: #666;
+            /* Add bottom margin for spacing below subtitle */
+            margin-bottom: 30px;
+            /* Set font size slightly smaller than heading */
+            font-size: 1.1em;
+        }
+
+        /* Style the input form section */
+        .input-section {
+            /* Add bottom margin for spacing between sections */
+            margin-bottom: 30px;
+        }
+
+        /* Style the label for the text input */
+        label {
+            /* Display as block to place on separate line */
+            display: block;
+            /* Add bottom margin for spacing between label and input */
+            margin-bottom: 10px;
+            /* Set font weight to bold for emphasis */
+            font-weight: 600;
+            /* Set text color to dark gray */
+            color: #333;
+        }
+
+        /* Style the textarea input for user questions */
+        textarea {
+            /* Use full width of parent container */
+            width: 100%;
+            /* Set height for textarea */
+            height: 100px;
+            /* Add internal padding for text spacing */
+            padding: 12px;
+            /* Add border with light gray color */
+            border: 2px solid #ddd;
+            /* Add rounded corners to match container style */
+            border-radius: 8px;
+            /* Set font to match body font */
+            font-family: inherit;
+            /* Set font size to 1em for readability */
+            font-size: 1em;
+            /* Change border color on focus for visual feedback */
+            transition: border-color 0.3s ease;
+            /* Set text color */
+            color: #333;
+            /* Set background color */
+            background-color: #f9f9f9;
+        }
+
+        /* Style the textarea when focused (user clicks inside) */
+        textarea:focus {
+            /* Remove default browser outline */
+            outline: none;
+            /* Change border color to purple on focus */
+            border-color: #667eea;
+            /* Light blue background when focused */
+            background-color: #fff;
+        }
+
+        /* Style the submit button */
+        button {
+            /* Set width to 100% of parent container */
+            width: 100%;
+            /* Add padding for comfortable click target */
+            padding: 12px 20px;
+            /* Add margin-top for spacing above button */
+            margin-top: 15px;
+            /* Set background color to gradient matching page theme */
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            /* Set text color to white for contrast */
+            color: white;
+            /* Remove default browser border */
+            border: none;
+            /* Add rounded corners */
+            border-radius: 8px;
+            /* Set font size for readability */
+            font-size: 1em;
+            /* Set font weight to bold */
+            font-weight: 600;
+            /* Add cursor pointer to indicate clickability */
+            cursor: pointer;
+            /* Add transition effect for smooth hover animation */
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        /* Style button on hover (mouse over) */
+        button:hover {
+            /* Scale button slightly larger on hover for feedback */
+            transform: translateY(-2px);
+            /* Add shadow on hover for depth effect */
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Style button when clicked */
+        button:active {
+            /* Scale button slightly smaller when clicked for tactile feedback */
+            transform: translateY(0);
+            /* Add smaller shadow when active */
+            box-shadow: 0 5px 10px rgba(102, 126, 234, 0.2);
+        }
+
+        /* Style the button when disabled (during loading) */
+        button:disabled {
+            /* Reduce opacity to show disabled state */
+            opacity: 0.7;
+            /* Remove hover effects by changing cursor to not-allowed */
+            cursor: not-allowed;
+            /* Remove transform effect */
+            transform: none;
+        }
+
+        /* Style the results section */
+        .results-section {
+            /* Add top margin for spacing above results */
+            margin-top: 30px;
+            /* Hide section initially with display none */
+            display: none;
+        }
+
+        /* Show results section when active */
+        .results-section.active {
+            /* Display section when has active class */
+            display: block;
+        }
+
+        /* Style result headings */
+        .results-section h2 {
+            /* Set font size for section headings */
+            font-size: 1.3em;
+            /* Add bottom margin for spacing */
+            margin-bottom: 15px;
+            /* Set text color to match theme */
+            color: #333;
+            /* Add bottom border for visual separation */
+            border-bottom: 2px solid #667eea;
+            /* Add padding below for spacing from border */
+            padding-bottom: 10px;
+        }
+
+        /* Style the answer text */
+        .answer {
+            /* Add background color for visual distinction */
+            background-color: #f0f4ff;
+            /* Add padding for internal spacing */
+            padding: 15px;
+            /* Add rounded corners */
+            border-radius: 8px;
+            /* Set text color */
+            color: #333;
+            /* Set line height for better readability */
+            line-height: 1.6;
+            /* Add bottom margin for spacing below answer */
+            margin-bottom: 20px;
+            /* Add left border accent */
+            border-left: 4px solid #667eea;
+        }
+
+        /* Style the sources list heading */
+        .sources-heading {
+            /* Set font weight to bold */
+            font-weight: 600;
+            /* Add top margin for spacing above sources */
+            margin-top: 20px;
+            /* Add bottom margin for spacing below heading */
+            margin-bottom: 10px;
+            /* Set text color */
+            color: #333;
+        }
+
+        /* Style the sources list */
+        .sources {
+            /* Add left margin to indent the list */
+            margin-left: 20px;
+            /* Add top and bottom padding */
+            padding: 10px 0;
+        }
+
+        /* Style each source list item */
+        .sources li {
+            /* Display list items as block elements */
+            display: block;
+            /* Add bottom margin between items */
+            margin-bottom: 8px;
+            /* Set text color to gray */
+            color: #666;
+            /* Add padding for spacing inside list items */
+            padding: 5px;
+        }
+
+        /* Style loading message */
+        .loading {
+            /* Add bottom margin for spacing */
+            margin-bottom: 15px;
+            /* Set text color to purple */
+            color: #667eea;
+            /* Add font weight for emphasis */
+            font-weight: 600;
+            /* Center text alignment */
+            text-align: center;
+        }
+
+        /* Style error messages */
+        .error {
+            /* Add background color for error state */
+            background-color: #fee;
+            /* Set text color to red */
+            color: #c33;
+            /* Add padding for spacing */
+            padding: 15px;
+            /* Add rounded corners */
+            border-radius: 8px;
+            /* Add bottom margin for spacing */
+            margin-top: 15px;
+            /* Add left border accent in red */
+            border-left: 4px solid #c33;
+        }
+
+        /* Style success state */
+        .success {
+            /* Add background color for success state */
+            background-color: #efe;
+            /* Set text color to green */
+            color: #3c3;
+            /* Add padding for spacing */
+            padding: 15px;
+            /* Add rounded corners */
+            border-radius: 8px;
+            /* Add bottom margin for spacing */
+            margin-bottom: 15px;
+            /* Add left border accent in green */
+            border-left: 4px solid #3c3;
+        }
+
+        /* Responsive design for smaller screens */
+        @media (max-width: 600px) {
+            /* Reduce container padding on mobile devices */
+            .container {
+                padding: 20px;
+            }
+
+            /* Reduce heading font size on mobile */
+            h1 {
+                font-size: 1.8em;
+            }
+
+            /* Reduce subtitle font size on mobile */
+            .subtitle {
+                font-size: 0.95em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Main container for the entire application -->
+    <div class="container">
+        <!-- Main heading of the application -->
+        <h1>🤖 RAG Q&A Assistant</h1>
+        <!-- Subtitle explaining the application purpose -->
+        <p class="subtitle">Ask questions about your documents using AI</p>
+
+        <!-- Input section for user queries -->
+        <div class="input-section">
+            <!-- Label for the textarea input -->
+            <label for="question">Ask a Question:</label>
+            <!-- Textarea for user to enter their question -->
+            <textarea 
+                id="question" 
+                placeholder="Enter your question here... e.g., What is machine learning?"
+            ></textarea>
+            <!-- Submit button to send query to backend -->
+            <button onclick="sendQuery()">Get Answer</button>
+        </div>
+
+        <!-- Status message container (initially hidden) -->
+        <div id="status"></div>
+
+        <!-- Results section (shown after query is answered) -->
+        <div id="resultsSection" class="results-section">
+            <!-- Heading for the results section -->
+            <h2>📝 Results</h2>
+            <!-- Container for the AI-generated answer -->
+            <div id="answer" class="answer"></div>
+            <!-- Heading for sources section -->
+            <div class="sources-heading">📚 Sources Used:</div>
+            <!-- List of source documents used for the answer -->
+            <ul id="sources" class="sources"></ul>
+        </div>
+    </div>
+
+    <!-- Embedded JavaScript for handling user interactions -->
+    <script>
+        // Function to send query to the backend API
+        async function sendQuery() {
+            // Get the question text from textarea element
+            const question = document.getElementById('question').value.trim();
+            
+            // Validate that user entered a question
+            if (!question) {
+                // Show error if question is empty
+                showError('Please enter a question');
+                return;
+            }
+
+            // Get reference to status message container
+            const statusDiv = document.getElementById('status');
+            
+            // Clear previous messages and show loading state
+            statusDiv.innerHTML = '<div class="loading">⏳ Processing your question...</div>';
+            
+            // Get reference to results section
+            const resultsSection = document.getElementById('resultsSection');
+            
+            // Hide results section while loading new answer
+            resultsSection.classList.remove('active');
+            
+            // Disable button during API call to prevent multiple submissions
+            const button = document.querySelector('button');
+            button.disabled = true;
+
+            try {
+                // Make POST request to backend API with the question
+                const response = await fetch('http://localhost:8000/query', {
+                    // Specify HTTP method as POST
+                    method: 'POST',
+                    // Set request headers to indicate JSON content
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    // Convert question object to JSON string for request body
+                    body: JSON.stringify({ question: question })
+                });
+
+                // Check if HTTP response was successful (status 200-299)
+                if (!response.ok) {
+                    // Throw error if response status indicates failure
+                    throw new Error(`API error: ${response.status}`);
+                }
+
+                // Parse response JSON data from server
+                const data = await response.json();
+
+                // Update the answer display with the generated answer
+                document.getElementById('answer').textContent = data.answer;
+
+                // Get sources list container
+                const sourcesList = document.getElementById('sources');
+                
+                // Clear previous sources from list
+                sourcesList.innerHTML = '';
+
+                // Check if sources exist in response
+                if (data.sources && data.sources.length > 0) {
+                    // Iterate through each source document
+                    data.sources.forEach(source => {
+                        // Create new list item for each source
+                        const li = document.createElement('li');
+                        // Set source name as list item text
+                        li.textContent = source;
+                        // Add list item to sources list
+                        sourcesList.appendChild(li);
+                    });
+                } else {
+                    // If no sources, show message
+                    const li = document.createElement('li');
+                    li.textContent = 'No sources found';
+                    sourcesList.appendChild(li);
+                }
+
+                // Clear status message
+                statusDiv.innerHTML = '';
+                
+                // Show results section with success
+                resultsSection.classList.add('active');
+
+            } catch (error) {
+                // Handle any errors during API call
+                console.error('Error:', error);
+                
+                // Show error message to user
+                showError(`Error: ${error.message}. Make sure the backend is running on http://localhost:8000`);
+            } finally {
+                // Re-enable button after API call completes
+                button.disabled = false;
+            }
+        }
+
+        // Function to display error messages to user
+        function showError(message) {
+            // Get status message container
+            const statusDiv = document.getElementById('status');
+            
+            // Create error div with error styling and message
+            statusDiv.innerHTML = `<div class="error">❌ ${message}</div>`;
+            
+            // Hide results section when error occurs
+            document.getElementById('resultsSection').classList.remove('active');
+        }
+
+        // Add event listener to allow Enter key to submit query
+        document.getElementById('question').addEventListener('keypress', function(event) {
+            // Check if pressed key is Enter
+            if (event.key === 'Enter' && !event.shiftKey) {
+                // Prevent default behavior of Enter key
+                event.preventDefault();
+                // Trigger the sendQuery function
+                sendQuery();
+            }
+        });
+
+        // Check if backend API is accessible when page loads
+        window.addEventListener('load', async function() {
+            try {
+                // Make request to health endpoint
+                const response = await fetch('http://localhost:8000/health');
+                
+                // If health check fails, show warning
+                if (!response.ok) {
+                    // Show error that backend is not accessible
+                    showError('Cannot connect to backend. Is the server running on port 8000?');
+                    return;
+                }
+                
+                // Try to get status information
+                const statusResponse = await fetch('http://localhost:8000/status');
+                if (statusResponse.ok) {
+                    const status = await statusResponse.json();
+                    console.log('System Status:', status);
+                    
+                    if (!status.rag_chain_ready) {
+                        showError('RAG system is still initializing... Please wait a moment and refresh the page.');
+                        return;
+                    }
+                }
+                
+            } catch (error) {
+                // Show error if backend cannot be reached
+                showError('Cannot connect to backend. Please ensure:<br/>' +
+                    '1. Backend is running: <code>python app.py</code><br/>' +
+                    '2. Ollama is running: <code>ollama run phi3:mini</code><br/>' +
+                    '3. ChromaDB is created (run the Jupyter notebook first)');
+            }
+        });
+    </script>
+</body>
+</html>

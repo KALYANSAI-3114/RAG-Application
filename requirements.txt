@@ -1,0 +1,11 @@
+langchain-community
+langchain-core
+langchain
+sentence-transformers
+chromadb
+langchain-text-splitters
+PyMuPDF
+fastapi
+uvicorn[standard]
+langchain-huggingface
+langchain-ollama
